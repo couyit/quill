@@ -5,7 +5,6 @@ use bevy::{
 
 #[cfg(feature = "verbose")]
 use bevy::log::info;
-use bevy_mod_stylebuilder::UseInheritedTextStyles;
 
 use crate::{cx::Cx, View};
 
@@ -66,9 +65,7 @@ impl<'a: 'static> View for &'a str {
 }
 
 fn build_text_view(world: &mut World, text: &str) -> Entity {
-    world
-        .spawn((Text(text.to_string()), UseInheritedTextStyles))
-        .id()
+    world.spawn(Text(text.to_string())).id()
 }
 
 fn rebuild_text_view(world: &mut World, text: &str, state: &mut Entity) -> bool {

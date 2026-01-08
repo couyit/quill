@@ -1,10 +1,8 @@
-#![feature(impl_trait_in_assoc_type, associated_type_defaults)]
 mod callback;
 mod cond;
 mod cx;
 mod dynamic;
 pub mod effects;
-mod element;
 mod r#for;
 mod for_each;
 mod for_index;
@@ -12,7 +10,6 @@ pub mod insert;
 mod lcs;
 mod mutable;
 mod portal;
-mod style;
 mod switch;
 mod text_view;
 mod tracking_scope;
@@ -24,7 +21,6 @@ use bevy::{
     app::{App, Plugin, Update},
     prelude::{IntoScheduleConfigs, SystemSet},
 };
-use bevy_mod_stylebuilder::{StyleBuilderPlugin, StyleBuilderSystemSet};
 
 pub mod prelude {
     pub use super::QuillPlugin;
@@ -32,7 +28,6 @@ pub mod prelude {
     pub use crate::cond::Cond;
     pub use crate::cx::Cx;
     pub use crate::cx::EffectOptions;
-    pub use crate::element::*;
     pub use crate::for_each::ForEach;
     pub use crate::for_index::ForIndex;
     pub use crate::mutable::*;
@@ -49,7 +44,6 @@ pub use cond::Cond;
 pub use cx::Cx;
 pub use cx::EffectOptions;
 pub use dynamic::Dynamic;
-pub use element::*;
 pub use for_each::ForEach;
 pub use for_index::ForIndex;
 pub use mutable::*;
@@ -77,13 +71,12 @@ impl Plugin for QuillPlugin {
         cleanup_tracking_scopes(app.world_mut());
         cleanup_view_roots(app.world_mut());
 
-        app.add_plugins(StyleBuilderPlugin)
-            .add_systems(
-                Update,
-                (build_views, reaction_control_system, reattach_children)
-                    .chain()
-                    .in_set(QuillUpdateSystemSet),
-            )
-            .configure_sets(Update, QuillUpdateSystemSet.before(StyleBuilderSystemSet));
+        app.add_systems(
+            Update,
+            (build_views, reaction_control_system, reattach_children)
+                .chain()
+                .in_set(QuillUpdateSystemSet),
+        )
+        .configure_sets(Update, QuillUpdateSystemSet);
     }
 }

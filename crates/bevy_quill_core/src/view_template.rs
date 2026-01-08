@@ -23,6 +23,14 @@ pub trait ViewTemplate: Send + Sync + 'static {
     fn create(&self, cx: &mut Cx) -> Self::View;
 }
 
+impl<F: Fn(&mut Cx) -> T + Send + Sync + 'static, T: View> ViewTemplate for F {
+    type View = T;
+
+    fn create(&self, cx: &mut Cx) -> Self::View {
+        self(cx)
+    }
+}
+
 impl<VT: ViewTemplate + Clone + PartialEq> View for VT {
     type State = (Entity, Vec<Entity>);
 
